@@ -1,0 +1,30 @@
+import api from './api';
+
+export const alertesService = {
+  async getAll() {
+    try {
+      const response = await api.get('/alertes');
+      // S'assurer que response.data est bien un tableau
+      return Array.isArray(response.data) ? response.data : [];
+    } catch (error) {
+      console.error('Erreur lors de la récupération des alertes:', error);
+      // Retourner un tableau vide en cas d'erreur
+      return [];
+    }
+  },
+
+  async markAsRead(id) {
+    const response = await api.put(`/alertes/${id}/read`);
+    return response.data;
+  },
+
+  async delete(id) {
+    const response = await api.delete(`/alertes/${id}`);
+    return response.data;
+  },
+
+  getUnreadCount(alertes) {
+    if (!Array.isArray(alertes)) return 0;
+    return alertes.filter(a => a.statut === 'non_lue').length;
+  }
+};
