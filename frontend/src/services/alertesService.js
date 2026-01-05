@@ -5,6 +5,7 @@ export const alertesService = {
     try {
       const response = await api.get('/alertes');
       // S'assurer que response.data est bien un tableau
+      console.log('Récupération des alertes:', response.data);
       return Array.isArray(response.data) ? response.data : [];
     } catch (error) {
       console.error('Erreur lors de la récupération des alertes:', error);

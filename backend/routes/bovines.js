@@ -7,6 +7,8 @@ const authMiddleware = require('../middleware/auth');
 router.use(authMiddleware);
 
 // Routes CRUD pour les bovins
+router.post('/bulk-update-status', bovinesController.bulkUpdateBovineStatus);
+router.post('/bulk-delete', bovinesController.bulkDeleteBovines);
 router.get('/', bovinesController.getBovines);
 router.get('/:id', bovinesController.getBovineById);
 router.post('/', bovinesController.createBovine);

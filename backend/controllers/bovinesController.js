@@ -1,12 +1,110 @@
 const pool = require('../config/database');
 
+// Ajouter ces routes à votre fichier de routes bovines
+
+// ✅ Suppression multiple de bovins
+exports.bulkDeleteBovines  = async (req, res) => {
+  try {
+    const { ids } = req.body;
+    
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Aucun ID fourni pour la suppression'
+      });
+    }
+    
+    const connection = await pool.getConnection();
+    
+    // Créer les placeholders pour la requête SQL
+    const placeholders = ids.map(() => '?').join(',');
+    
+    // Supprimer uniquement les bovins appartenant à l'utilisateur
+    const [result] = await connection.execute(
+      `DELETE FROM bovines WHERE id IN (${placeholders}) AND user_id = ?`,
+      [...ids, req.userId]
+    );
+    
+    connection.release();
+    
+    res.json({
+      success: true,
+      message: `${result.affectedRows} bovin(s) supprimé(s) avec succès`,
+      deletedCount: result.affectedRows
+    });
+    
+  } catch (error) {
+    console.error('Erreur suppression multiple:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la suppression multiple',
+      error: error.message
+    });
+  }
+};
+
+// ✅ Mise à jour du statut de plusieurs bovins
+exports.bulkUpdateBovineStatus  = async (req, res) => {
+  try {
+    const { ids, statut } = req.body;
+    
+    console.log('Bulk update reçu:', { ids, statut, userId: req.userId }); // Debug
+    
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Aucun ID fourni pour la mise à jour'
+      });
+    }
+    
+    if (!statut) {
+      return res.status(400).json({
+        success: false,
+        message: 'Statut manquant'
+      });
+    }
+    
+    const connection = await pool.getConnection();
+    
+    // Créer les placeholders pour la requête SQL
+    const placeholders = ids.map(() => '?').join(',');
+    
+    console.log('Query SQL:', `UPDATE bovines SET statut = ? WHERE id IN (${placeholders}) AND user_id = ?`); // Debug
+    console.log('Params:', [statut, ...ids, req.userId]); // Debug
+    
+    // Mettre à jour uniquement les bovins appartenant à l'utilisateur
+    const [result] = await connection.execute(
+      `UPDATE bovines SET statut = ? WHERE id IN (${placeholders}) AND user_id = ?`,
+      [statut, ...ids, req.userId]
+    );
+    
+    connection.release();
+    
+    console.log('Résultat update:', result); // Debug
+    
+    res.json({
+      success: true,
+      message: `${result.affectedRows} bovin(s) mis à jour avec succès`,
+      updatedCount: result.affectedRows
+    });
+    
+  } catch (error) {
+    console.error('Erreur mise à jour statut multiple:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la mise à jour du statut',
+      error: error.message
+    });
+  }
+};
+
 // Récupérer tous les bovins
 exports.getBovines = async (req, res) => {
   try {
     const { destination, statut, search } = req.query;
     const connection = await pool.getConnection();
     
-    let query = 'SELECT * FROM bovines WHERE user_id = ?';
+    let query = 'SELECT * FROM bovines WHERE user_id = ? and statut!="Abattu"';
     const params = [req.userId];
     
     if (destination && destination !== 'Toutes') {

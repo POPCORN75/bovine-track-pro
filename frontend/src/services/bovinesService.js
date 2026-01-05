@@ -1,6 +1,22 @@
 import api from './api';
 
 export const bovinesService = {
+
+  // ✅ Suppression multiple
+  bulkDelete: async (ids) => {
+    const response = await api.post('/bovines/bulk-delete', { ids });
+    return response.data;
+  },
+
+  // ✅ Mise à jour du statut multiple
+  bulkUpdateStatus: async (ids, statut) => {
+    const response = await api.post('/bovines/bulk-update-status', { 
+      ids, 
+      statut 
+    });
+    return response.data;
+  },
+
   // Récupérer tous les bovins avec filtres optionnels
   getAll: async (filters = {}) => {
     const params = new URLSearchParams();
@@ -42,3 +58,5 @@ export const bovinesService = {
     return response.data;
   }
 };
+
+

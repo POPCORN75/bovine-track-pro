@@ -16,6 +16,7 @@ const NotificationPanel = () => {
       setLoading(true);
       const response = await alertesService.getAll();
       setAlertes(response.data || []);
+      console.log('Alertes chargées:', response.data);
     } catch (error) {
       console.error('Erreur lors du chargement des alertes:', error);
     } finally {

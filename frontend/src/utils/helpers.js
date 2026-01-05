@@ -24,15 +24,26 @@ export const formatDateTime = (date) => {
 
 // Calculer les jours restants avant une date
 export const calculateDaysRemaining = (targetDate) => {
-  if (!targetDate) return 0;
-  const target = new Date(targetDate);
+  if (!targetDate) return null;
+  
+  const signature = new Date(targetDate);
   const today = new Date();
+  
+  // Normaliser les dates à minuit
   today.setHours(0, 0, 0, 0);
-  target.setHours(0, 0, 0, 0);
-  const diffTime = target - today;
+  signature.setHours(0, 0, 0, 0);
+  
+  // Calculer la date d'échéance (3 jours après la signature)
+  const deadline = new Date(signature);
+  deadline.setDate(deadline.getDate() + 3);
+  
+  // Calculer la différence en jours
+  const diffTime = deadline - today;
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  
   return diffDays;
 };
+
 
 // Obtenir la couleur du statut
 export const getStatusColor = (statut) => {
