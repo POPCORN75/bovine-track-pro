@@ -28,6 +28,16 @@ export const bovinesService = {
     return response.data;
   },
 
+  getAbattu: async (filters = {}) => {
+    const params = new URLSearchParams();
+    if (filters.destination) params.append('destination', filters.destination);
+    if (filters.statut) params.append('statut', filters.statut);
+    if (filters.search) params.append('search', filters.search);
+    
+    const response = await api.get(`/bovines/abattu?${params.toString()}`);
+    return response.data;
+  },
+
   // Récupérer un bovin par son ID
   getById: async (id) => {
     const response = await api.get(`/bovines/${id}`);

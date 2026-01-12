@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import NotificationPanel from '../Notifications/NotificationPanel';
-import { User, LogOut, Menu, } from 'lucide-react'; // Import des icônes
+import { User, LogOut, Menu,} from 'lucide-react'; // Import des icônes
 
 const Header = ({ toggleSidebar }) => {
   const { user, logout } = useAuth();
@@ -27,9 +27,6 @@ const Header = ({ toggleSidebar }) => {
           </button>
 
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-              <span className="text-2xl">🐄</span>
-            </div>
             <div className="hidden md:block">
               <h1 className="text-xl font-bold text-gray-800">Gestion Bovine</h1>
             </div>

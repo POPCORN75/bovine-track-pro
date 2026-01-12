@@ -379,7 +379,6 @@ const BovineForm = ({ formData, setFormData, onSubmit, onCancel, isEdit = false 
                 <option value="">Sélectionner</option>
                 <option value="Élevage">🐄 Élevage</option>
                 <option value="Abattage">🥩 Abattage</option>
-                <option value="Vente">💰 Vente</option>
               </select>
               {errors.destination && (
                 <p className="text-red-500 text-xs mt-1">{errors.destination}</p>

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { alertesService } from '../../services/alertesService';
 import { formatDateTime } from '../../utils/helpers';
+import PropTypes from 'prop-types';
+
 
 const AlertesList = () => {
   const [alertes, setAlertes] = useState([]); // Initialisation avec tableau vide
@@ -212,5 +214,19 @@ const AlerteCard = ({ alerte, onMarkAsRead, onDelete }) => {
     </div>
   );
 };
+AlerteCard.propTypes = {
+  alerte: PropTypes.shape({
+    id: PropTypes.number.isRequired,
+    statut: PropTypes.string.isRequired,
+    type_alerte: PropTypes.string.isRequired,
+    date_creation: PropTypes.string.isRequired,
+    message: PropTypes.string.isRequired,
+    numero_serie: PropTypes.string,
+    numero_boucle: PropTypes.string,
+  }).isRequired,
+  onMarkAsRead: PropTypes.func.isRequired,
+  onDelete: PropTypes.func.isRequired,
+};
+
 
 export default AlertesList;

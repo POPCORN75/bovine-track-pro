@@ -5,10 +5,9 @@ import Login from './components/Auth/Login';
 import Register from './components/Auth/Register';
 import Dashboard from './components/Dashboard/Dashboard';
 import Layout from './components/Layout/Layout';
-import Bovines from './components/Dashboard/BovineTable';
-// import Stat from './components/Dashboard/StatCard';
 import Alert from './components/Notifications/NotificationPanel';
 import Alertes from './components/Notifications/AlertesList';
+import AbattuBovin from './components/Dashboard/abattuBovin';
 
 function App() {
   return (
@@ -20,7 +19,7 @@ function App() {
           <Route path="/" element={<Layout />}>
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
-            <Route path="bovines" element={<Bovines />} />
+            <Route path="bovines" element={<AbattuBovin />} />
             <Route path="alertes" element={<Alertes />} />
             <Route path="Alert" element={<Alert />} />
 

@@ -44,6 +44,7 @@ const Dashboard = () => {
       ]);
 
       setBovines(bovinesData.data || bovinesData || []);
+
       setStatistics(statsData.data || statsData || {});
     } catch (error) {
       console.error('Erreur lors du chargement des données:', error);

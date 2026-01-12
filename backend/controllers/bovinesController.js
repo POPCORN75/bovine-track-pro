@@ -157,6 +157,64 @@ exports.getBovines = async (req, res) => {
   }
 };
 
+exports.getAbattu = async (req, res) => {
+  try {
+    const { destination, statut, search } = req.query;
+    const connection = await pool.getConnection();
+    
+    let query = 'SELECT * FROM bovines WHERE user_id = ? and statut="Abattu"';
+    const params = [req.userId];
+    
+    if (destination && destination !== 'Toutes') {
+      query += ' AND destination = ?';
+      params.push(destination);
+    }
+    
+    if (statut && statut !== 'Tous les statuts') {
+      query += ' AND statut = ?';
+      params.push(statut);
+    }
+    
+    if (search) {
+      query += ' AND (numero_serie LIKE ? OR numero_boucle LIKE ? OR proprietaire LIKE ? OR nom LIKE ?)';
+      const searchTerm = `%${search}%`;
+      params.push(searchTerm, searchTerm, searchTerm, searchTerm);
+    }
+    
+    query += ' ORDER BY date_creation DESC';
+    
+    const [bovines] = await connection.execute(query, params);
+    connection.release();
+    
+    // Calculer les données d'alerte pour chaque bovin
+    const bovinesWithAlerts = bovines.map(bovin => {
+      const dateSignature = new Date(bovin.date_signature);
+      const today = new Date();
+      const daysRemaining = Math.ceil((dateSignature - today) / (1000 * 60 * 60 * 24));
+      
+      return {
+        ...bovin,
+        daysRemaining,
+        isLate: daysRemaining < 0
+      };
+    });
+    
+    res.json({
+      success: true,
+      count: bovinesWithAlerts.length,
+      data: bovinesWithAlerts
+    });
+    
+  } catch (error) {
+    console.error('Erreur récupération bovins:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Erreur lors de la récupération des bovins',
+      error: error.message
+    });
+  }
+};
+
 // Récupérer un bovin par ID
 exports.getBovineById = async (req, res) => {
   try {

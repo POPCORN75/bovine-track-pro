@@ -8,6 +8,7 @@ const NotificationPanel = () => {
   const [showPanel, setShowPanel] = useState(false);
 
   useEffect(() => {
+    verifyAlert();
     fetchAlertes();
   }, []);
 
@@ -15,12 +16,37 @@ const NotificationPanel = () => {
     try {
       setLoading(true);
       const response = await alertesService.getAll();
-      setAlertes(response.data || []);
-      console.log('Alertes chargées:', response.data);
+      setAlertes(response || []);
+      console.log('Alertes chargées:', response);
     } catch (error) {
       console.error('Erreur lors du chargement des alertes:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const verifyAlert = async () => {
+    try {
+      const reponse = await alertesService.verifyAlert();
+      if (reponse.countLate > 0) {
+        await createAlerte(reponse.data);
+      }
+    } catch (error) {
+      console.error('Erreur lors de la vérification des alertes:', error);
+    }
+  };
+
+  const createAlerte = async (data) => {
+    console.log('test:', data);
+    if (data && data.length > 0) {
+      for (const bovine of data) {
+        const alerte = {
+          bovine_id: bovine.numero_serie,
+          type_alerte: 'Retard',
+          message: `Fiche bovin Numéro: ${bovine.numero_serie} en retard`
+        };
+        await alertesService.createAlerte(alerte); 
+      }
     }
   };
 
