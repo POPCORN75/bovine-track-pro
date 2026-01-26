@@ -1,4 +1,21 @@
 import React from 'react';
+import { 
+  Beef, 
+  User, 
+  MapPin, 
+  Syringe, 
+  ArrowLeft, 
+  ArrowRight, 
+  Check,
+  Calendar,
+  Hash,
+  Tag,
+  Home,
+  FileText,
+  SquareUser,
+  Map,
+  CalendarCheck
+} from 'lucide-react';
 
 const BovineForm = ({ formData, setFormData, onSubmit, onCancel, isEdit = false }) => {
   const [currentStep, setCurrentStep] = React.useState(1);
@@ -128,18 +145,6 @@ const BovineForm = ({ formData, setFormData, onSubmit, onCancel, isEdit = false 
     validateField(name, value);
   };
 
-  const generateSerieNumber = () => {
-    const randomNum = String(Math.floor(Math.random() * 10000000)).padStart(7, '0');
-    const randomLetter = String.fromCharCode(65 + Math.floor(Math.random() * 26));
-    return `${randomNum}/${randomLetter}`;
-  };
-
-  const handleGenerateSerieNumber = () => {
-    const newSerieNumber = generateSerieNumber();
-    setFormData({ ...formData, numero_serie: newSerieNumber });
-    validateField('numero_serie', newSerieNumber);
-  };
-
   const isCurrentStepValid = () => {
     const requiredFields = {
       1: ['numero_serie', 'numero_boucle', 'sexe', 'robe', 'age', 'destination', 'date_signature'],
@@ -183,7 +188,6 @@ const BovineForm = ({ formData, setFormData, onSubmit, onCancel, isEdit = false 
     return true;
   };
 
-  // Nouveau handleSubmit : ne dépend plus de l'événement submit natif
   const handleSubmit = () => {
     if (isFormValid()) {
       onSubmit(formData);
@@ -191,15 +195,15 @@ const BovineForm = ({ formData, setFormData, onSubmit, onCancel, isEdit = false 
   };
 
   const steps = [
-    { number: 1, label: 'Bovin', icon: '🐄' },
-    { number: 2, label: 'Propriétaire', icon: '👤' },
-    { number: 3, label: 'Localisation', icon: '📍' },
-    { number: 4, label: 'Vaccination', icon: '💉' }
+    { number: 1, label: 'Bovin', icon: <Beef size={20} /> },
+    { number: 2, label: 'Propriétaire', icon: <User size={20} /> },
+    { number: 3, label: 'Localisation', icon: <MapPin size={20} /> },
+    { number: 4, label: 'Vaccination', icon: <Syringe size={20} /> }
   ];
 
   return (
     <form
-      onSubmit={(e) => e.preventDefault()} // empêche la soumission HTML native
+      onSubmit={(e) => e.preventDefault()}
       className="space-y-6"
     >
       {/* Steps indicator */}
@@ -209,7 +213,7 @@ const BovineForm = ({ formData, setFormData, onSubmit, onCancel, isEdit = false 
             <React.Fragment key={step.number}>
               <div className="flex flex-col items-center">
                 <div
-                  className={`w-12 h-12 rounded-full flex items-center justify-center text-xl mb-2 transition-all ${
+                  className={`w-12 h-12 rounded-full flex items-center justify-center mb-2 transition-all ${
                     currentStep >= step.number
                       ? 'bg-blue-600 text-white'
                       : 'bg-gray-200 text-gray-500'
@@ -240,40 +244,30 @@ const BovineForm = ({ formData, setFormData, onSubmit, onCancel, isEdit = false 
       {/* Step 1: Informations du bovin */}
       {(isEdit || currentStep === 1) && (
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">
-            🐄 Informations du bovin
-          </h3>
+          <div className="flex items-center gap-2 mb-4">
+            <Beef className="w-5 h-5 text-gray-600" />
+            <h3 className="text-lg font-semibold text-gray-800">
+              Informations du bovin
+            </h3>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Numéro de série *
               </label>
-              <div className="flex space-x-2">
-                <div className="flex-1">
-                  <input
-                    type="text"
-                    name="numero_serie"
-                    value={formData.numero_serie}
-                    onChange={handleChange}
-                    className={`input w-full ${errors.numero_serie ? 'border-red-500' : ''}`}
-                    placeholder="0449144/A"
-                    required
-                  />
-                  {errors.numero_serie && (
-                    <p className="text-red-500 text-xs mt-1">{errors.numero_serie}</p>
-                  )}
-                </div>
-                {!isEdit && (
-                  <button
-                    type="button"
-                    onClick={handleGenerateSerieNumber}
-                    className="btn btn-secondary whitespace-nowrap"
-                  >
-                    🎲 Générer
-                  </button>
-                )}
-              </div>
+              <input
+                type="text"
+                name="numero_serie"
+                value={formData.numero_serie}
+                onChange={handleChange}
+                className={`input w-full ${errors.numero_serie ? 'border-red-500' : ''}`}
+                placeholder="0449144/A"
+                required
+              />
+              {errors.numero_serie && (
+                <p className="text-red-500 text-xs mt-1">{errors.numero_serie}</p>
+              )}
             </div>
 
             <div>
@@ -377,8 +371,8 @@ const BovineForm = ({ formData, setFormData, onSubmit, onCancel, isEdit = false 
                 required
               >
                 <option value="">Sélectionner</option>
-                <option value="Élevage">🐄 Élevage</option>
-                <option value="Abattage">🥩 Abattage</option>
+                <option value="Élevage">Élevage</option>
+                <option value="Abattage">Abattage</option>
               </select>
               {errors.destination && (
                 <p className="text-red-500 text-xs mt-1">{errors.destination}</p>
@@ -410,9 +404,12 @@ const BovineForm = ({ formData, setFormData, onSubmit, onCancel, isEdit = false 
       {/* Step 2: Propriétaire */}
       {(isEdit || currentStep === 2) && (
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">
-            👤 Informations du propriétaire
-          </h3>
+          <div className="flex items-center gap-2 mb-4">
+            <User className="w-5 h-5 text-gray-600" />
+            <h3 className="text-lg font-semibold text-gray-800">
+              Informations du propriétaire
+            </h3>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -473,9 +470,12 @@ const BovineForm = ({ formData, setFormData, onSubmit, onCancel, isEdit = false 
       {/* Step 3: Localisation */}
       {(isEdit || currentStep === 3) && (
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">
-            📍 Localisation
-          </h3>
+          <div className="flex items-center gap-2 mb-4">
+            <MapPin className="w-5 h-5 text-gray-600" />
+            <h3 className="text-lg font-semibold text-gray-800">
+              Localisation
+            </h3>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
@@ -537,77 +537,128 @@ const BovineForm = ({ formData, setFormData, onSubmit, onCancel, isEdit = false 
         </div>
       )}
 
-     {/* Step 4: Vaccination + Récapitulatif */}
-{(isEdit || currentStep === 4) && (
-  <div className="space-y-6">
-    {/* Vaccination */}
-    <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-gray-800 mb-4">
-        Informations de vaccination
-      </h3>
+      {/* Step 4: Vaccination + Récapitulatif */}
+      {(isEdit || currentStep === 4) && (
+        <div className="space-y-6">
+          {/* Vaccination */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 mb-4">
+              <Syringe className="w-5 h-5 text-gray-600" />
+              <h3 className="text-lg font-semibold text-gray-800">
+                Informations de vaccination
+              </h3>
+            </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Date de vaccination
-          </label>
-          <input
-            type="date"
-            name="date_vaccination"
-            value={formData.date_vaccination}
-            onChange={handleChange}
-            className="input"
-          />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Date de vaccination
+                </label>
+                <input
+                  type="date"
+                  name="date_vaccination"
+                  value={formData.date_vaccination}
+                  onChange={handleChange}
+                  className="input"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Lot de vaccin
+                </label>
+                <input
+                  type="text"
+                  name="lot_vaccin"
+                  value={formData.lot_vaccin}
+                  onChange={handleChange}
+                  className="input"
+                  placeholder="LOT-2025-001"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Récapitulatif */}
+          <div className="bg-gray-50 border rounded-lg p-4">
+            <div className="flex items-center gap-2 mb-4">
+              <FileText className="w-5 h-5 text-gray-600" />
+              <h4 className="text-md font-semibold text-gray-800">
+                Récapitulatif des informations
+              </h4>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <Hash className="w-4 h-4 text-gray-500" />
+                  <span><strong>N° Série :</strong> {formData.numero_serie}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Tag className="w-4 h-4 text-gray-500" />
+                  <span><strong>N° Boucle :</strong> {formData.numero_boucle}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <SquareUser className="w-4 h-4 text-gray-500" />
+                  <span><strong>Sexe :</strong> {formData.sexe}</span>
+                </div>
+                <div>
+                  <strong>Robe :</strong> {formData.robe}
+                </div>
+                <div>
+                  <strong>Âge :</strong> {formData.age} ans
+                </div>
+                <div>
+                  <strong>Destination :</strong> {formData.destination}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-gray-500" />
+                  <span><strong>Date signature :</strong> {formData.date_signature}</span>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <User className="w-4 h-4 text-gray-500" />
+                  <span><strong>Propriétaire :</strong> {formData.proprietaire}</span>
+                </div>
+                {formData.cin && (
+                  <div>
+                    <strong>CIN :</strong> {formData.cin}
+                  </div>
+                )}
+                {formData.adresse && (
+                  <div className="flex items-start gap-2">
+                    <Home className="w-4 h-4 text-gray-500 mt-0.5 flex-shrink-0" />
+                    <span><strong>Adresse :</strong> {formData.adresse}</span>
+                  </div>
+                )}
+                <div className="flex items-center gap-2">
+                  <Map className="w-4 h-4 text-gray-500" />
+                  <span><strong>Préfecture :</strong> {formData.prefecture}</span>
+                </div>
+                <div>
+                  <strong>District :</strong> {formData.district}
+                </div>
+                <div>
+                  <strong>Commune :</strong> {formData.commune}
+                </div>
+                {formData.date_vaccination && (
+                  <div className="flex items-center gap-2">
+                    <CalendarCheck className="w-4 h-4 text-gray-500" />
+                    <span><strong>Date vaccination :</strong> {formData.date_vaccination}</span>
+                  </div>
+                )}
+                {formData.lot_vaccin && (
+                  <div>
+                    <strong>Lot vaccin :</strong> {formData.lot_vaccin}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Lot de vaccin
-          </label>
-          <input
-            type="text"
-            name="lot_vaccin"
-            value={formData.lot_vaccin}
-            onChange={handleChange}
-            className="input"
-            placeholder="LOT-2025-001"
-          />
-        </div>
-      </div>
-    </div>
-
-    {/* Récapitulatif */}
-    <div className="bg-gray-50 border rounded-lg p-4">
-      <h4 className="text-md font-semibold text-gray-800 mb-4">
-        Récapitulatif des informations
-      </h4>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-        <div className="space-y-1">
-          <p><strong>N° Série :</strong> {formData.numero_serie}</p>
-          <p><strong>N° Boucle :</strong> {formData.numero_boucle}</p>
-          <p><strong>Sexe :</strong> {formData.sexe}</p>
-          <p><strong>Robe :</strong> {formData.robe}</p>
-          <p><strong>Âge :</strong> {formData.age} ans</p>
-          <p><strong>Destination :</strong> {formData.destination}</p>
-          <p><strong>Date signature :</strong> {formData.date_signature}</p>
-        </div>
-
-        <div className="space-y-1">
-          <p><strong>Propriétaire :</strong> {formData.proprietaire}</p>
-          {formData.cin && <p><strong>CIN :</strong> {formData.cin}</p>}
-          {formData.adresse && <p><strong>Adresse :</strong> {formData.adresse}</p>}
-          <p><strong>Préfecture :</strong> {formData.prefecture}</p>
-          <p><strong>District :</strong> {formData.district}</p>
-          <p><strong>Commune :</strong> {formData.commune}</p>
-          {formData.date_vaccination && <p><strong>Date vaccination :</strong> {formData.date_vaccination}</p>}
-          {formData.lot_vaccin && <p><strong>Lot vaccin :</strong> {formData.lot_vaccin}</p>}
-        </div>
-      </div>
-    </div>
-  </div>
-)}
-
+      )}
 
       {/* Buttons */}
       <div className="flex justify-between items-center pt-6 border-t">
@@ -615,9 +666,10 @@ const BovineForm = ({ formData, setFormData, onSubmit, onCancel, isEdit = false 
           <button
             type="button"
             onClick={() => setCurrentStep(currentStep - 1)}
-            className="btn btn-secondary"
+            className="btn btn-secondary flex items-center gap-2"
           >
-            ← Précédent
+            <ArrowLeft size={16} />
+            Précédent
           </button>
         )}
 
@@ -635,26 +687,28 @@ const BovineForm = ({ formData, setFormData, onSubmit, onCancel, isEdit = false 
               type="button"
               onClick={() => setCurrentStep(currentStep + 1)}
               disabled={!isCurrentStepValid()}
-              className={`btn ${
+              className={`btn flex items-center gap-2 ${
                 isCurrentStepValid()
                   ? 'btn-primary'
                   : 'bg-gray-300 text-gray-500 cursor-not-allowed'
               }`}
             >
-              Suivant →
+              Suivant
+              <ArrowRight size={16} />
             </button>
           ) : (
             <button
-              type="button"          // plus "submit"
-              onClick={handleSubmit} // appel manuel
+              type="button"
+              onClick={handleSubmit}
               disabled={!isFormValid()}
-              className={`btn ${
+              className={`btn flex items-center gap-2 ${
                 isFormValid()
                   ? 'btn-primary'
                   : 'bg-gray-300 text-gray-500 cursor-not-allowed'
               }`}
             >
-              {isEdit ? '✓ Enregistrer' : '✓ Ajouter le bovin'}
+              {isEdit ? 'Enregistrer' : 'Ajouter le bovin'}
+              <Check size={16} />
             </button>
           )}
         </div>

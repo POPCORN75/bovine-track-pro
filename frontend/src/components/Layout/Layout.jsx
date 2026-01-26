@@ -35,12 +35,12 @@ const Layout = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="min-h-screen bg-gray-50 dark:bg-slate-900 flex transition-colors duration-200">
       <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
-      
+
       <div className="flex-1 flex flex-col min-h-screen lg:ml-72 transition-all duration-300">
         <Header toggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
-        
+
         <main className="flex-1 p-6 overflow-auto">
           <Outlet />
         </main>

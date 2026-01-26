@@ -3,9 +3,8 @@ import { alertesService } from '../../services/alertesService';
 import { formatDateTime } from '../../utils/helpers';
 import PropTypes from 'prop-types';
 
-
 const AlertesList = () => {
-  const [alertes, setAlertes] = useState([]); // Initialisation avec tableau vide
+  const [alertes, setAlertes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -18,18 +17,11 @@ const AlertesList = () => {
       setLoading(true);
       setError(null);
       const data = await alertesService.getAll();
-      
-      // Vérifier que data est bien un tableau
-      if (Array.isArray(data)) {
-        setAlertes(data);
-      } else {
-        console.error('Format de données incorrect:', data);
-        setAlertes([]);
-      }
-    } catch (error) {
-      console.error('Erreur chargement alertes:', error);
-      setError(error.message);
-      setAlertes([]); // S'assurer que c'est un tableau même en cas d'erreur
+      setAlertes(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error('Erreur chargement alertes:', err);
+      setError(err.message || 'Erreur inconnue');
+      setAlertes([]);
     } finally {
       setLoading(false);
     }
@@ -39,20 +31,20 @@ const AlertesList = () => {
     try {
       await alertesService.markAsRead(id);
       loadAlertes();
-    } catch (error) {
-      console.error('Erreur marquage alerte:', error);
+    } catch (err) {
+      console.error('Erreur marquage alerte:', err);
       alert('Erreur lors du marquage de l\'alerte');
     }
   };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Supprimer cette alerte ?')) return;
-    
+
     try {
       await alertesService.delete(id);
       loadAlertes();
-    } catch (error) {
-      console.error('Erreur suppression alerte:', error);
+    } catch (err) {
+      console.error('Erreur suppression alerte:', err);
       alert('Erreur lors de la suppression');
     }
   };
@@ -69,7 +61,7 @@ const AlertesList = () => {
     return (
       <div className="bg-red-50 border border-red-200 rounded-lg p-6">
         <p className="text-red-800">❌ Erreur: {error}</p>
-        <button 
+        <button
           onClick={loadAlertes}
           className="mt-4 bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
         >
@@ -79,21 +71,22 @@ const AlertesList = () => {
     );
   }
 
-  // S'assurer que alertes est bien un tableau avant de filter
   const safeAlertes = Array.isArray(alertes) ? alertes : [];
-  const unreadAlertes = safeAlertes.filter(a => a.statut === 'non_lue');
-  const readAlertes = safeAlertes.filter(a => a.statut === 'lue');
+  // même logique que NotificationPanel : lue = booléen
+  const unreadAlertes = safeAlertes.filter(a => !a.lue);
+  const readAlertes = safeAlertes.filter(a => a.lue);
 
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold text-gray-800">Alertes</h1>
-          <p className="text-gray-600 mt-1">{safeAlertes.length} alerte(s) enregistrée(s)</p>
+          <p className="text-gray-600 mt-1">
+            {safeAlertes.length} alerte(s) enregistrée(s)
+          </p>
         </div>
       </div>
 
-      {/* Notifications Panel */}
       <div className="bg-white rounded-lg shadow-sm p-6">
         <div className="flex items-center mb-6">
           <span className="text-2xl mr-3">🔔</span>
@@ -107,7 +100,7 @@ const AlertesList = () => {
           </div>
         ) : (
           <div className="space-y-4">
-            {/* Alertes non lues */}
+            {/* Non lues */}
             {unreadAlertes.length > 0 && (
               <div>
                 <h3 className="text-sm font-semibold text-gray-700 mb-3">
@@ -126,7 +119,7 @@ const AlertesList = () => {
               </div>
             )}
 
-            {/* Alertes lues */}
+            {/* Lues */}
             {readAlertes.length > 0 && (
               <div className="mt-6">
                 <h3 className="text-sm font-semibold text-gray-700 mb-3">
@@ -151,9 +144,9 @@ const AlertesList = () => {
   );
 };
 
-// Composant pour une carte d'alerte
 const AlerteCard = ({ alerte, onMarkAsRead, onDelete }) => {
-  const isUnread = alerte.statut === 'non_lue';
+  // aligné avec NotificationPanel : propriété lue (booléen)
+  const isUnread = !alerte.lue;
 
   return (
     <div
@@ -167,7 +160,7 @@ const AlerteCard = ({ alerte, onMarkAsRead, onDelete }) => {
         <div className="flex-1">
           <div className="flex items-center space-x-2 mb-2">
             <span className="text-xl">
-              {alerte.type_alerte === 'retard' ? '⚠️' : '🔔'}
+              {alerte.type_alerte === 'Retard' ? '⚠️' : '🔔'}
             </span>
             <span
               className={`text-xs font-semibold px-2 py-1 rounded ${
@@ -187,7 +180,7 @@ const AlerteCard = ({ alerte, onMarkAsRead, onDelete }) => {
           </p>
           {alerte.numero_serie && (
             <p className="text-xs text-gray-600">
-              Bovin: {alerte.numero_serie} - {alerte.numero_boucle}
+              Bovin: {alerte.numero_serie} - {alerte.numero_boucle || alerte.proprietaire}
             </p>
           )}
         </div>
@@ -214,19 +207,20 @@ const AlerteCard = ({ alerte, onMarkAsRead, onDelete }) => {
     </div>
   );
 };
+
 AlerteCard.propTypes = {
   alerte: PropTypes.shape({
     id: PropTypes.number.isRequired,
-    statut: PropTypes.string.isRequired,
+    lue: PropTypes.bool,           // au lieu de statut
     type_alerte: PropTypes.string.isRequired,
     date_creation: PropTypes.string.isRequired,
     message: PropTypes.string.isRequired,
     numero_serie: PropTypes.string,
     numero_boucle: PropTypes.string,
+    proprietaire: PropTypes.string,
   }).isRequired,
   onMarkAsRead: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
 };
-
 
 export default AlertesList;

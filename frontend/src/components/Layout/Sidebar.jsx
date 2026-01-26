@@ -44,7 +44,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       {/* Sidebar */}
       <aside
         className={`
-          fixed top-0 left-0 z-50 h-screen w-72 bg-[#1e3a8a] text-white shadow-xl
+          fixed top-0 left-0 z-50 h-screen w-72 bg-[#1e3a8a] dark:bg-slate-950 text-white shadow-xl
           transform transition-transform duration-300
           ${isOpen ? 'translate-x-0' : '-translate-x-full'}
           lg:translate-x-0
@@ -52,14 +52,14 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       >
         <div className="flex flex-col h-full">
           {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-blue-700">
+          <div className="flex items-center justify-between p-6 border-b border-blue-700 dark:border-slate-800">
             <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center">
+              <div className="w-12 h-12 bg-blue-600 dark:bg-blue-700 rounded-xl flex items-center justify-center">
                 <Beef size={28} />
               </div>
               <div>
                 <h1 className="text-xl font-bold">Gestion Bovine</h1>
-                <p className="text-xs text-blue-200">Système de suivi</p>
+                <p className="text-xs text-blue-200 dark:text-blue-200">Système de suivi</p>
               </div>
             </div>
 
@@ -83,10 +83,9 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                   className={`
                     flex items-center space-x-3 px-4 py-3 rounded-lg
                     transition-all duration-200
-                    ${
-                      isActive(item.path)
-                        ? 'bg-blue-700 text-white shadow-lg'
-                        : 'text-blue-100 hover:bg-blue-800 hover:text-white'
+                    ${isActive(item.path)
+                      ? 'bg-blue-700 dark:bg-slate-800 text-white shadow-lg'
+                      : 'text-blue-100 dark:text-gray-300 hover:bg-blue-800 dark:hover:bg-slate-800 hover:text-white'
                     }
                   `}
                 >
@@ -98,8 +97,8 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
           </nav>
 
           {/* Footer */}
-          <div className="p-4 border-t border-blue-700">
-            <div className="text-xs text-blue-200 text-center">
+          <div className="p-4 border-t border-blue-700 dark:border-slate-800">
+            <div className="text-xs text-blue-200 dark:text-gray-400 text-center">
               © 2025 BovinTrack Pro
             </div>
           </div>

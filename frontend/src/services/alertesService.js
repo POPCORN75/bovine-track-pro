@@ -38,5 +38,11 @@ export const alertesService = {
   getUnreadCount(alertes) {
     if (!Array.isArray(alertes)) return 0;
     return alertes.filter(a => a.statut === 'non_lue').length;
-  }
+  },
+
+  async notifyAdmin(bovines) {
+  const response = await api.post('/alertes/notify-admin', { bovines });
+  return response.data;
+}
+
 };

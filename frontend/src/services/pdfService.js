@@ -1,5 +1,6 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import QRCode from 'qrcode';
 import { formatDate } from '../utils/helpers';
 
 export const pdfService = {
@@ -54,7 +55,7 @@ export const pdfService = {
       theme: 'striped',
       styles: {
         fontSize: 8,
-        cellPadding: 3,
+        cellPadding: 3
       },
       headStyles: {
         fillColor: [59, 130, 246],
@@ -74,13 +75,36 @@ export const pdfService = {
   /* =========================
      EXPORT FICHE INDIVIDUELLE
   ========================= */
-  exportBovineFichePDF: (bovin) => {
+  exportBovineFichePDF: async (bovin) => {
     const doc = new jsPDF();
 
-    /* ---------- EN-TÊTE ---------- */
+    /* ---------- HEADER BLEU ---------- */
     doc.setFillColor(59, 130, 246);
     doc.rect(0, 0, 210, 35, 'F');
 
+    /* ---------- QR CODE DANS LE HEADER ---------- */
+    const qrData = JSON.stringify({
+      numero_serie: bovin.numero_serie,
+      numero_boucle: bovin.numero_boucle,
+      proprietaire: bovin.proprietaire ||
+        `${bovin.nom_proprietaire || ''} ${bovin.prenom_proprietaire || ''}`.trim(),
+      destination: bovin.destination,
+      statut: bovin.statut
+    });
+
+    const qrCodeBase64 = await QRCode.toDataURL(qrData);
+
+    // QR Code en haut à droite dans la zone bleue
+    doc.addImage(
+      qrCodeBase64,
+      'PNG',
+      175, // X
+      6,   // Y
+      22,  // largeur
+      22   // hauteur
+    );
+
+    /* ---------- TITRE HEADER ---------- */
     doc.setTextColor(255);
     doc.setFontSize(20);
     doc.setFont('helvetica', 'bold');
@@ -88,13 +112,13 @@ export const pdfService = {
 
     doc.setFontSize(11);
     doc.setFont('helvetica', 'normal');
-    doc.text('BovinTrack Pro', 105, 26, { align: 'center' });
+    doc.text('Document administratif – BovinTrack Pro', 105, 26, { align: 'center' });
 
     doc.setTextColor(0);
 
     let yPos = 45;
 
-    /* ---------- FONCTION UTILITAIRE ---------- */
+    /* ---------- FONCTIONS UTILITAIRES ---------- */
     const drawRow = (label, value, xLabel, xValue) => {
       doc.setFont('helvetica', 'bold');
       doc.text(label, xLabel, yPos);
@@ -116,7 +140,6 @@ export const pdfService = {
 
     /* ---------- IDENTIFICATION ---------- */
     drawSectionTitle('IDENTIFICATION');
-
     drawRow('N° Série :', bovin.numero_serie, 20, 60);
     drawRow('N° Boucle :', bovin.numero_boucle, 20, 60);
     drawRow('Nom :', bovin.nom, 20, 60);
@@ -126,7 +149,6 @@ export const pdfService = {
 
     /* ---------- PROPRIÉTAIRE ---------- */
     drawSectionTitle('PROPRIÉTAIRE');
-
     drawRow(
       'Nom complet :',
       bovin.proprietaire ||
@@ -142,7 +164,6 @@ export const pdfService = {
 
     /* ---------- SANITAIRE ---------- */
     drawSectionTitle('INFORMATIONS SANITAIRES');
-
     drawRow('Destination :', bovin.destination, 20, 70);
     drawRow('Statut :', bovin.statut, 20, 70);
     drawRow('Date de signature :', formatDate(bovin.date_signature), 20, 70);

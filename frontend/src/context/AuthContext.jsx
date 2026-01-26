@@ -21,7 +21,7 @@ export const AuthProvider = ({ children }) => {
       if (token) {
         try {
           const userData = await authService.verifyToken(token);
-          setUser(userData);
+          setUser(userData.user || userData);
         } catch (error) {
           console.error('Token invalide:', error);
           logout();
@@ -60,6 +60,21 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('token');
   };
 
+  const updateUser = async () => {
+    if (token) {
+      try {
+        const userData = await authService.verifyToken(token);
+        if (userData.user) {
+          setUser(userData.user);
+        } else {
+          setUser(userData);
+        }
+      } catch (error) {
+        console.error('Erreur mise à jour user:', error);
+      }
+    }
+  };
+
   const value = {
     user,
     token,
@@ -67,6 +82,7 @@ export const AuthProvider = ({ children }) => {
     login,
     register,
     logout,
+    updateUser, // Expose this
     isAuthenticated: !!user
   };
 

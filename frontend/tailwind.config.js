@@ -3,6 +3,7 @@ module.exports = {
   content: [
     "./src/**/*.{js,jsx,ts,tsx,css}",  // <-- important
   ],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { alertesService } from '../../services/alertesService';
 import { formatDate } from '../../utils/helpers';
 
@@ -7,12 +7,15 @@ const NotificationPanel = () => {
   const [loading, setLoading] = useState(true);
   const [showPanel, setShowPanel] = useState(false);
 
-  useEffect(() => {
-    verifyAlert();
-    fetchAlertes();
-  }, []);
+  // Ref to hold the latest alertes state to avoid partial updates in interval
+  const alertesRef = useRef(alertes);
 
-  const fetchAlertes = async () => {
+  useEffect(() => {
+    alertesRef.current = alertes;
+  }, [alertes]);
+
+  // Récupérer toutes les alertes
+  const fetchAlertes = useCallback(async () => {
     try {
       setLoading(true);
       const response = await alertesService.getAll();
@@ -23,32 +26,102 @@ const NotificationPanel = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const verifyAlert = async () => {
+  // Créer des alertes uniquement pour les bovins qui n'en ont pas encore
+  const createAlerte = useCallback(async (data) => {
+    if (!data || data.length === 0) return;
+
+    // 1) Ne garder que les bovins destinés à l'abattoir
+    const bovinesAbattoir = data.filter(
+      (bovine) => bovine.destination === 'Abattage'
+    );
+
+    if (bovinesAbattoir.length === 0) {
+      return;
+    }
+
+    // 2) Set des bovine_id qui ont déjà une alerte (using ref to get latest state)
+    const bovinIdsWithAlert = new Set(alertesRef.current.map(a => a.bovine_id));
+
+    // 3) Ne créer des alertes que pour ceux :
+    //    - destinés à l'abattoir
+    //    - sans alerte existante
+    const bovinesToCreate = bovinesAbattoir.filter(bovine => {
+      const id = bovine.numero_serie;
+      return !bovinIdsWithAlert.has(id);
+    });
+
+    if (bovinesToCreate.length === 0) {
+      return;
+    }
+
+    console.log('Bovins abattoir sans alerte, création en cours:', bovinesToCreate);
+
+    await Promise.all(
+      bovinesToCreate.map((bovine) => {
+        const alerte = {
+          bovine_id: bovine.numero_serie,
+          type_alerte: 'Retard',
+          message: `Fiche bovin Numéro: ${bovine.numero_serie} en retard`,
+        };
+        return alertesService.createAlerte(alerte);
+      })
+    );
+  }, []); // No dependency on alertes state
+
+  // Vérifier les bovins en retard et créer les alertes manquantes
+  const verifyAlert = useCallback(async () => {
     try {
       const reponse = await alertesService.verifyAlert();
-      if (reponse.countLate > 0) {
-        await createAlerte(reponse.data);
+      console.log('Résultat verifyAlert:', reponse);
+
+      if (reponse?.countLate > 0 && Array.isArray(reponse.data)) {
+        const bovinesAbattoir = reponse.data.filter(
+          (bovine) => bovine.destination === 'Abattage'
+        );
+
+        if (bovinesAbattoir.length > 0) {
+          // créer les alertes manquantes
+          await createAlerte(bovinesAbattoir);
+
+          // envoyer les mails seulement pour les alertes non encore notifiées
+          try {
+            await alertesService.notifyAdmin(bovinesAbattoir);
+          } catch (mailErr) {
+            console.error('Erreur envoi mail admin:', mailErr);
+          }
+        }
       }
     } catch (error) {
       console.error('Erreur lors de la vérification des alertes:', error);
     }
-  };
+  }, [createAlerte]);
 
-  const createAlerte = async (data) => {
-    console.log('test:', data);
-    if (data && data.length > 0) {
-      for (const bovine of data) {
-        const alerte = {
-          bovine_id: bovine.numero_serie,
-          type_alerte: 'Retard',
-          message: `Fiche bovin Numéro: ${bovine.numero_serie} en retard`
-        };
-        await alertesService.createAlerte(alerte); 
+  // Polling automatique
+  useEffect(() => {
+    let isMounted = true;
+
+    const runOnce = async () => {
+      try {
+        await verifyAlert();
+        if (isMounted) {
+          await fetchAlertes();
+        }
+      } catch (error) {
+        console.error('Erreur init notifications:', error.response?.data || error);
       }
-    }
-  };
+    };
+
+    runOnce();
+
+    const intervalId = setInterval(runOnce, 10000); // toutes les 10s
+
+    return () => {
+      isMounted = false;
+      clearInterval(intervalId);
+    };
+  }, [verifyAlert, fetchAlertes]);
 
   const handleMarkAsRead = async (id) => {
     try {
@@ -92,15 +165,26 @@ const NotificationPanel = () => {
     return colors[type] || 'bg-gray-100 border-gray-300';
   };
 
+  // Quand on ouvre le panneau, on peut aussi rafraîchir une fois
+  const togglePanel = async () => {
+    const next = !showPanel;
+    setShowPanel(next);
+    if (next) {
+      await fetchAlertes();
+    }
+  };
+
   return (
     <div className="relative">
       {/* Notification bell */}
       <button
-        onClick={() => setShowPanel(!showPanel)}
+        onClick={togglePanel}
         className="relative text-gray-700 hover:text-blue-600 transition-colors"
       >
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+          />
         </svg>
         {unreadCount > 0 && (
           <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold animate-pulse">
@@ -144,9 +228,8 @@ const NotificationPanel = () => {
                   {alertes.map((alerte) => (
                     <div
                       key={alerte.id}
-                      className={`p-4 transition-colors hover:bg-gray-50 ${
-                        !alerte.lue ? 'bg-blue-50' : ''
-                      }`}
+                      className={`p-4 transition-colors hover:bg-gray-50 ${!alerte.lue ? 'bg-blue-50' : ''
+                        }`}
                     >
                       <div className="flex items-start space-x-3">
                         <div className={`w-10 h-10 rounded-full flex items-center justify-center text-xl ${getAlertColor(alerte.type_alerte)}`}>
